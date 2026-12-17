@@ -5,6 +5,8 @@ import "./App.css";
 
 function App() {
   const [items, setItems] = useState([]);
+  // 現在選択中のタブ
+  const [activeTab, setActiveTab] = useState("shopping");
 
   // 画面表示時に一覧を取得 (GET)
   useEffect(() => {
@@ -27,6 +29,7 @@ function App() {
       setItems([...items, created]);
     }
   };
+
   // 買ってきた！ (PATCH)
   const handlePurchased = async (id) => {
     const res = await fetch(`/api/items/${id}/purchased`, {
@@ -50,6 +53,7 @@ function App() {
       setItems(items.map((item) => (item.id === id ? updated : item)));
     }
   };
+
   // 削除 (DELETE)
   const handleDelete = async (id) => {
     const res = await fetch(`/api/items/${id}`, {
@@ -62,9 +66,7 @@ function App() {
   };
 
   // is_shopping_target で2つの配列に振り分け
-  // itemsの中から、買い物対象（is_shopping_targetがtrue）のアイテムだけを絞り込む
   const shoppingList = items.filter((item) => item.is_shopping_target);
-  // itemsの中から、買い物対象外（is_shopping_targetがfalse）のアイテムだけを絞り込む
   const stockList = items.filter((item) => !item.is_shopping_target);
 
   return (
@@ -73,20 +75,40 @@ function App() {
 
       <ItemForm onAdd={handleAddItem} />
 
-      <ItemList
-        title="買い物リスト（残り5日以下・追加済み）"
-        items={shoppingList}
-        listType="shopping"
-        onPurchased={handlePurchased}
-        onDelete={handleDelete}
-      />
-      <ItemList
-        title="ストック一覧（余裕あり）"
-        items={stockList}
-        listType="stock"
-        onAddToList={handleAddToList}
-        onDelete={handleDelete}
-      />
+      {/* 2. 上部タブ切り替え */}
+      <div className="tab-bar">
+        <button
+          className={`tab-button ${activeTab === "shopping" ? "active" : ""}`}
+          onClick={() => setActiveTab("shopping")}
+        >
+          買い物リスト ({shoppingList.length})
+        </button>
+        <button
+          className={`tab-button ${activeTab === "stock" ? "active" : ""}`}
+          onClick={() => setActiveTab("stock")}
+        >
+          ストック一覧 ({stockList.length})
+        </button>
+      </div>
+
+      {/* 3. activeTab に応じて表示するリストを切り替え */}
+      {activeTab === "shopping" ? (
+        <ItemList
+          title="買い物リスト（残り5日以下・追加済み）"
+          items={shoppingList}
+          listType="shopping"
+          onPurchased={handlePurchased}
+          onDelete={handleDelete}
+        />
+      ) : (
+        <ItemList
+          title="ストック一覧（余裕あり）"
+          items={stockList}
+          listType="stock"
+          onAddToList={handleAddToList}
+          onDelete={handleDelete}
+        />
+      )}
     </div>
   );
 }
