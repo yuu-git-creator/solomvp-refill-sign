@@ -14,6 +14,7 @@ function ItemList({
   listType,
   onPurchased,
   onAddToList,
+  onOpenNext,
   onUpdateQuantity,
   onDelete,
 }) {
@@ -35,11 +36,14 @@ function ItemList({
             // バーの長さは「残り日数 ÷ 目安日数」の割合
             const percent = Math.min(100, (currentDays / maxDays) * 100);
 
+            // 色は残り日数（絶対日数）で判定
             let color = "teal";
-            if (item.remaining_days <= 5) {
-              color = "red"; // 残り5日以下：買い物リスト行き（赤）
-            } else if (percent <= 50 || item.remaining_days <= 7) {
-              color = "yellow"; // 半分以下、または残り7日以下：もうすぐ（黄）
+            if (item.needs_open_next) {
+              color = "orange"; // 在庫2以上 かつ 残り5日以下
+            } else if (item.remaining_days <= 5) {
+              color = "red"; // 残り5日以下（買い物リスト行き）
+            } else if (item.remaining_days <= 7) {
+              color = "yellow"; // 残り6〜7日（もうすぐ購入）
             }
 
             const qty = item.quantity ?? 1;
@@ -53,9 +57,11 @@ function ItemList({
                     {item.name}
                   </Text>
                   <Badge color={color} variant="light">
-                    {item.remaining_days < 0
-                      ? `${Math.abs(item.remaining_days)}日 超過`
-                      : `あと ${item.remaining_days} 日`}
+                    {item.needs_open_next
+                      ? "もうすぐ空！次を開けよう"
+                      : item.remaining_days < 0
+                        ? `${Math.abs(item.remaining_days)}日 超過`
+                        : `あと ${item.remaining_days} 日`}
                   </Badge>
                 </Group>
 
@@ -102,7 +108,7 @@ function ItemList({
                     </Button>
                   </Group>
 
-                  {/* 右側：買ってきた！／リストに追加 ＋ 削除 */}
+                  {/* 右側：買ってきた！／次を開封する／リストに追加 ＋ 削除 */}
                   <Group gap="xs" justify="flex-end">
                     {listType === "shopping" ? (
                       <Button
@@ -111,6 +117,14 @@ function ItemList({
                         onClick={() => onPurchased(item.id)}
                       >
                         買ってきた！
+                      </Button>
+                    ) : item.needs_open_next ? (
+                      <Button
+                        size="sm"
+                        color="orange"
+                        onClick={() => onOpenNext(item.id)}
+                      >
+                        次を開封する
                       </Button>
                     ) : (
                       <Button

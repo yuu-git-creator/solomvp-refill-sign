@@ -1,16 +1,14 @@
-html,
-body {
-  overflow-y: scroll;
-}
-/* 下部ナビゲーションバーを画面下に固定 */
+/* 下部ナビゲーションバーを画面下に固定（カードの左右端に揃える） */
 .bottom-nav {
   position: fixed;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 720px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: calc(100% - 32px);
+  max-width: 688px;
   height: 60px;
+  box-sizing: border-box;
   z-index: 100;
 }
 
@@ -18,15 +16,26 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* タブを強制的に左右50%均等幅に固定する */
-.fixed-tabs-list {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 8px !important;
-  width: 100% !important;
+/* 上部ヘッダー（タイトル＋タブ）を画面上に固定 */
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 720px;
+  box-sizing: border-box;
+  z-index: 100;
+  background-color: #ffffff;
+  padding: 12px 16px;
 }
 
-.fixed-tabs-list .mantine-Tabs-tab {
-  width: 100% !important;
-  justify-content: center !important;
+/* 固定ヘッダーに被らないよう main に上余白を入れる */
+.main-with-tabs {
+  padding-top: 116px;
+}
+
+.main-simple {
+  padding-top: 68px;
 }
