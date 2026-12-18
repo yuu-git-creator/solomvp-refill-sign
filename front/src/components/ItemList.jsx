@@ -1,3 +1,13 @@
+import {
+  Card,
+  Text,
+  Progress,
+  Button,
+  Group,
+  Stack,
+  Badge,
+} from "@mantine/core";
+
 function ItemList({
   title,
   items,
@@ -8,71 +18,80 @@ function ItemList({
 }) {
   return (
     <section className="item-list">
-      <h2>{title}</h2>
+      <Text fw={700} size="md" mb="sm" c="dimmed">
+        {title}
+      </Text>
+
       {items.length === 0 ? (
-        <p className="empty-message">対象のアイテムはありません</p>
+        <Text c="dimmed" ta="center" py="xl" size="sm">
+          対象のアイテムはありません
+        </Text>
       ) : (
-        <ul>
+        <Stack gap="sm">
           {items.map((item) => {
-            // ゲージ用の最大値と現在値（マイナス防止）
             const maxDays = Math.max(1, item.cycle_days);
             const currentDays = Math.max(0, item.remaining_days);
+            const percent = Math.min(100, (currentDays / maxDays) * 100);
 
-            // 残り日数に応じた色分け用クラス
-            let statusClass = "status-ok";
+            // Mantine の標準カラー名で色分け
+            let color = "teal";
             if (item.remaining_days <= 5) {
-              statusClass = "status-urgent";
-            } else if (currentDays / maxDays <= 0.5) {
-              statusClass = "status-warning";
+              color = "red";
+            } else if (percent <= 50) {
+              color = "yellow";
             }
 
             return (
-              <li key={item.id} className="item-card">
-                <div className="item-info">
-                  <span className="item-name">{item.name}</span>
-                  <span className="item-days">
+              <Card key={item.id} withBorder shadow="sm" radius="md" p="md">
+                <Group justify="space-between" mb="xs">
+                  <Text fw={700} size="md">
+                    {item.name}
+                  </Text>
+                  <Badge color={color} variant="light">
                     {item.remaining_days < 0
-                      ? `（${Math.abs(item.remaining_days)}日 超過）`
-                      : `（あと ${item.remaining_days} 日）`}
-                  </span>
-                </div>
+                      ? `${Math.abs(item.remaining_days)}日 超過`
+                      : `あと ${item.remaining_days} 日`}
+                  </Badge>
+                </Group>
 
-                {/*プログレスバー*/}
-                <div className="item-gauge">
-                  <progress
-                    className={`gauge-bar ${statusClass}`}
-                    value={currentDays}
-                    max={maxDays}
-                  />
-                </div>
+                <Progress
+                  value={percent}
+                  color={color}
+                  size="md"
+                  radius="xl"
+                  mb="md"
+                />
 
-                <div className="item-actions">
+                <Group gap="xs">
                   {listType === "shopping" ? (
-                    <button
-                      className="btn-purchased"
+                    <Button
+                      color="teal"
+                      style={{ flex: 1 }}
                       onClick={() => onPurchased(item.id)}
                     >
                       買ってきた！
-                    </button>
+                    </Button>
                   ) : (
-                    <button
-                      className="btn-add-list"
+                    <Button
+                      color="blue"
+                      style={{ flex: 1 }}
                       onClick={() => onAddToList(item.id)}
                     >
                       リストに追加
-                    </button>
+                    </Button>
                   )}
-                  <button
-                    className="btn-delete"
+                  <Button
+                    color="red"
+                    variant="subtle"
                     onClick={() => onDelete(item.id)}
                   >
                     削除
-                  </button>
-                </div>
-              </li>
+                  </Button>
+                </Group>
+              </Card>
             );
           })}
-        </ul>
+        </Stack>
       )}
     </section>
   );

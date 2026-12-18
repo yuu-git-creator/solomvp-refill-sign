@@ -1,13 +1,24 @@
 import { useState, useEffect } from "react";
+import {
+  Container,
+  Title,
+  Tabs,
+  Paper,
+  Group,
+  Button,
+  Stack,
+  Text,
+  Badge,
+} from "@mantine/core";
 import ItemForm from "./components/ItemForm";
 import ItemList from "./components/ItemList";
 import "./App.css";
 
 function App() {
   const [items, setItems] = useState([]);
-  // 現在選択中の上部タブ
+  // 上部タブ（"shopping" または "stock"）
   const [activeTab, setActiveTab] = useState("shopping");
-  // 下部のタブ切り替え
+  // 下部ナビのページ切り替え（"home" / "add" / "settings"）
   const [activePage, setActivePage] = useState("home");
 
   // 画面表示時に一覧を取得 (GET)
@@ -29,8 +40,7 @@ function App() {
     if (res.ok) {
       const created = await res.json();
       setItems([...items, created]);
-      //登録完了したらホームに戻る
-      setActivePage("home");
+      // setActivePage("home"); //追加後にホームに戻る 一旦コメントアウト
     }
   };
 
@@ -74,33 +84,48 @@ function App() {
   const stockList = items.filter((item) => !item.is_shopping_target);
 
   return (
-    <div className="app-container">
-      <title>Refill Sign</title>
+    <Container size="xs" pt="md" pb={90}>
+      {/* 上部ヘッダー */}
       <header className="app-header">
-        <div>Refill Sign</div>
+        <Title order={2} ta="center" c="teal.7" mb="md">
+          Refill Sign
+        </Title>
       </header>
 
-      <main className="app-main">
-        {/* ホーム画面 */}
+      <main>
+        {/* ホーム画面（Mantine Tabs ＋ 一覧） */}
         {activePage === "home" && (
-          <>
-            <div className="tab-bar">
-              <button
-                className={`tab-button ${activeTab === "shopping" ? "active" : ""}`}
-                onClick={() => setActiveTab("shopping")}
+          <Tabs
+            value={activeTab}
+            onChange={setActiveTab}
+            color="teal"
+            variant="pills"
+            radius="md"
+          >
+            <Tabs.List grow mb="md">
+              <Tabs.Tab
+                value="shopping"
+                rightSection={
+                  <Badge size="sm" color="red" variant="light" circle>
+                    {shoppingList.length}
+                  </Badge>
+                }
               >
-                買い物リスト ({shoppingList.length})
-              </button>
-              <button
-                className={`tab-button ${activeTab === "stock" ? "active" : ""}`}
-                onClick={() => setActiveTab("stock")}
+                買い物リスト
+              </Tabs.Tab>
+              <Tabs.Tab
+                value="stock"
+                rightSection={
+                  <Badge size="sm" color="gray" variant="light" circle>
+                    {stockList.length}
+                  </Badge>
+                }
               >
-                ストック一覧 ({stockList.length})
-              </button>
-            </div>
+                ストック一覧
+              </Tabs.Tab>
+            </Tabs.List>
 
-            {/* 3. activeTab に応じて表示するリストを切り替え */}
-            {activeTab === "shopping" ? (
+            <Tabs.Panel value="shopping">
               <ItemList
                 title="買い物リスト（残り5日以下・追加済み）"
                 items={shoppingList}
@@ -108,7 +133,9 @@ function App() {
                 onPurchased={handlePurchased}
                 onDelete={handleDelete}
               />
-            ) : (
+            </Tabs.Panel>
+
+            <Tabs.Panel value="stock">
               <ItemList
                 title="ストック一覧（余裕あり）"
                 items={stockList}
@@ -116,57 +143,71 @@ function App() {
                 onAddToList={handleAddToList}
                 onDelete={handleDelete}
               />
-            )}
-          </>
+            </Tabs.Panel>
+          </Tabs>
         )}
 
-        {/* 追加画面（新規登録フォーム） */}
-        {activePage === "add" && (
-          <section className="page-section">
-            <ItemForm onAdd={handleAddItem} />
-          </section>
-        )}
+        {/* 追加画面 */}
+        {activePage === "add" && <ItemForm onAdd={handleAddItem} />}
 
         {/* 設定画面 */}
         {activePage === "settings" && (
-          <section className="page-section settings-section">
-            <h2>設定</h2>
-            <div className="settings-card">
-              <p className="settings-label">登録アイテム数</p>
-              <p className="settings-value">{items.length} 件</p>
-            </div>
-            <div className="settings-card">
-              <p className="settings-label">自動振り分けルール</p>
-              <p className="settings-desc">
-                残り日数が 5日以下 または 手動で追加したアイテムが
-                「買い物リスト」に表示する
-              </p>
-            </div>
-          </section>
+          <Stack gap="sm">
+            <Title order={4}>設定・アプリ情報</Title>
+            <Paper withBorder radius="md" p="md">
+              <Text size="sm" c="dimmed">
+                登録アイテム数
+              </Text>
+              <Text size="xl" fw={700}>
+                {items.length} 件
+              </Text>
+            </Paper>
+            <Paper withBorder radius="md" p="md">
+              <Text size="sm" c="dimmed" mb={4}>
+                自動振り分けルール
+              </Text>
+              <Text size="sm">
+                残り日数が 5日以下 または
+                手動で追加したアイテムが「買い物リスト」に自動で表示されます。
+              </Text>
+            </Paper>
+          </Stack>
         )}
       </main>
+
       {/* 下部ナビゲーションバー */}
-      <nav className="bottom-nav">
-        <button
-          className={`nav-button ${activePage === "home" ? "active" : ""}`}
-          onClick={() => setActivePage("home")}
-        >
-          <span className="nav-label">ホーム</span>
-        </button>
-        <button
-          className={`nav-button ${activePage === "add" ? "active" : ""}`}
-          onClick={() => setActivePage("add")}
-        >
-          <span className="nav-label">追加</span>
-        </button>
-        <button
-          className={`nav-button ${activePage === "settings" ? "active" : ""}`}
-          onClick={() => setActivePage("settings")}
-        >
-          <span className="nav-label">設定</span>
-        </button>
-      </nav>
-    </div>
+      <Paper className="bottom-nav" withBorder shadow="md" radius={0}>
+        <Group grow gap={0} h="100%">
+          <Button
+            variant={activePage === "home" ? "light" : "subtle"}
+            color={activePage === "home" ? "teal" : "gray"}
+            radius={0}
+            h="100%"
+            onClick={() => setActivePage("home")}
+          >
+            ホーム
+          </Button>
+          <Button
+            variant={activePage === "add" ? "light" : "subtle"}
+            color={activePage === "add" ? "teal" : "gray"}
+            radius={0}
+            h="100%"
+            onClick={() => setActivePage("add")}
+          >
+            追加
+          </Button>
+          <Button
+            variant={activePage === "settings" ? "light" : "subtle"}
+            color={activePage === "settings" ? "teal" : "gray"}
+            radius={0}
+            h="100%"
+            onClick={() => setActivePage("settings")}
+          >
+            設定
+          </Button>
+        </Group>
+      </Paper>
+    </Container>
   );
 }
 
