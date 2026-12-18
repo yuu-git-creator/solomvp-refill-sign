@@ -6,6 +6,7 @@ import {
   Button,
   Stack,
   Title,
+  Group,
 } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import { notifications } from "@mantine/notifications";
@@ -16,6 +17,8 @@ function ItemForm({ onAdd }) {
   const [name, setName] = useState("");
   const [cycleDays, setCycleDays] = useState(30);
   const [lastPurchasedAt, setLastPurchasedAt] = useState(new Date());
+  const [quantity, setQuantity] = useState(1);
+  const [unit, setUnit] = useState("個");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -23,6 +26,8 @@ function ItemForm({ onAdd }) {
       name,
       cycle_days: Number(cycleDays),
       last_purchased_at: dayjs(lastPurchasedAt).format("YYYY-MM-DD"),
+      quantity: Number(quantity),
+      unit: unit || "個",
     });
 
     // トースト通知を表示
@@ -37,6 +42,8 @@ function ItemForm({ onAdd }) {
     setName("");
     setCycleDays(30);
     setLastPurchasedAt(new Date());
+    setQuantity(1);
+    setUnit("個");
   };
 
   return (
@@ -53,6 +60,22 @@ function ItemForm({ onAdd }) {
             onChange={(e) => setName(e.target.value)}
             required
           />
+          <Group grow>
+            <NumberInput
+              label="在庫数"
+              min={0}
+              value={quantity}
+              onChange={setQuantity}
+              required
+            />
+            <TextInput
+              label="単位"
+              placeholder="個 / 本 / パック"
+              value={unit}
+              onChange={(e) => setUnit(e.target.value)}
+            />
+          </Group>
+
           <NumberInput
             label="補充目安（日）"
             min={1}

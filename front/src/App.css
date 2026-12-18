@@ -1,3 +1,7 @@
+html,
+body {
+  overflow-y: scroll;
+}
 /* 下部ナビゲーションバーを画面下に固定 */
 .bottom-nav {
   position: fixed;
@@ -5,7 +9,24 @@
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 540px;
+  max-width: 720px;
   height: 60px;
   z-index: 100;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+/* タブを強制的に左右50%均等幅に固定する */
+.fixed-tabs-list {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+.fixed-tabs-list .mantine-Tabs-tab {
+  width: 100% !important;
+  justify-content: center !important;
 }

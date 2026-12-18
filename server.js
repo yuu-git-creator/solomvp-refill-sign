@@ -53,8 +53,8 @@ app.get("/api/items", async (req, res) => {
 // 新規登録 (POST)
 app.post("/api/items", async (req, res) => {
   try {
-    // リクエストボディ（送信されたJSON）から、商品名・補充目安日数・前回購入日を取り出す
-    const { name, cycle_days, last_purchased_at } = req.body;
+    // リクエストボディ（送信されたJSON）から各項目を取り出す
+    const { name, cycle_days, last_purchased_at, quantity, unit } = req.body;
     // 3つの必須項目のうち、どれか1つでも空・未入力・未定義の場合の確認
     if (!name || !cycle_days || !last_purchased_at) {
       return res.status(400).json({ error: "必須項目が不足しています" });
@@ -63,9 +63,10 @@ app.post("/api/items", async (req, res) => {
     const [created] = await db("items")
       .insert({
         name,
-        cycle_days: Number(cycle_days),
+        cycle_days,
         last_purchased_at,
-        is_in_shopping_list: false,
+        quantity: quantity !== undefined ? Math.max(0, Number(quantity)) : 1,
+        unit: unit || "個",
       })
       .returning("*");
 
@@ -125,7 +126,32 @@ app.patch("/api/items/:id/purchased", async (req, res) => {
   }
 });
 
-//  アイテム削除 (DELETE)
+// 在庫数を更新する (PATCH)
+app.patch("/api/items/:id/quantity", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { quantity } = req.body;
+    const nextQuantity = Math.max(0, Number(quantity));
+
+    const [updated] = await db("items")
+      .where({ id })
+      .update({
+        quantity: nextQuantity,
+        updated_at: db.fn.now(),
+      })
+      .returning("*");
+
+    if (!updated) {
+      return res.status(404).json({ error: "対象が見つかりません" });
+    }
+    res.status(200).json(formatItem(updated));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "在庫数の更新に失敗しました" });
+  }
+});
+
+// アイテム削除 (DELETE)
 app.delete("/api/items/:id", async (req, res) => {
   try {
     // URLパラメータから削除対象のidを取り出す

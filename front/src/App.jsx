@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import {
   Container,
   Title,
-  Tabs,
+  SimpleGrid,
   Paper,
   Group,
   Button,
@@ -81,6 +81,26 @@ function App() {
     }
   };
 
+  // 在庫数を更新する (PATCH)
+  const handleUpdateQuantity = async (id, nextQuantity) => {
+    const res = await fetch(`/api/items/${id}/quantity`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ quantity: Math.max(0, nextQuantity) }),
+    });
+
+    if (res.ok) {
+      const updated = await res.json();
+      setItems(items.map((item) => (item.id === id ? updated : item)));
+      notifications.show({
+        title: "在庫数を更新",
+        message: `「${updated.name}」の在庫を ${updated.quantity} ${updated.unit} に変更しました`,
+        color: "teal",
+        autoClose: 2000,
+      });
+    }
+  };
+
   // 削除 (DELETE)
   const handleDelete = async (id) => {
     const target = items.find((item) => item.id === id);
@@ -106,7 +126,7 @@ function App() {
   const stockList = items.filter((item) => !item.is_shopping_target);
 
   return (
-    <Container size="xs" pt="md" pb={90}>
+    <Container size="sm" pt="md" pb={90}>
       {/* 上部ヘッダー */}
       <header className="app-header">
         <Title order={2} ta="center" c="teal.7" mb="md">
@@ -115,58 +135,78 @@ function App() {
       </header>
 
       <main>
-        {/* ホーム画面（Mantine Tabs ＋ 一覧） */}
+        {/* ホーム画面（均等2列ボタン ＋ 一覧） */}
         {activePage === "home" && (
-          <Tabs
-            value={activeTab}
-            onChange={setActiveTab}
-            color="teal"
-            variant="pills"
-            radius="md"
-          >
-            <Tabs.List grow mb="md">
-              <Tabs.Tab
-                value="shopping"
+          <Stack gap="md">
+            {/* 上部タブ：SimpleGridで強制的に左右50%ずつ固定 */}
+            <SimpleGrid cols={2} spacing="xs">
+              <Button
+                color="teal"
+                variant={activeTab === "shopping" ? "filled" : "light"}
+                radius="md"
+                fullWidth
+                onClick={() => setActiveTab("shopping")}
                 rightSection={
-                  <Badge size="sm" color="red" variant="light" circle>
+                  <Badge
+                    size="sm"
+                    color="red"
+                    variant="light"
+                    circle
+                    w={22}
+                    h={22}
+                    p={0}
+                  >
                     {shoppingList.length}
                   </Badge>
                 }
               >
                 買い物リスト
-              </Tabs.Tab>
-              <Tabs.Tab
-                value="stock"
+              </Button>
+              <Button
+                color="teal"
+                variant={activeTab === "stock" ? "filled" : "light"}
+                radius="md"
+                fullWidth
+                onClick={() => setActiveTab("stock")}
                 rightSection={
-                  <Badge size="sm" color="gray" variant="light" circle>
+                  <Badge
+                    size="sm"
+                    color={activeTab === "stock" ? "red" : "gray"}
+                    variant="light"
+                    circle
+                    w={22}
+                    h={22}
+                    p={0}
+                  >
                     {stockList.length}
                   </Badge>
                 }
               >
                 ストック一覧
-              </Tabs.Tab>
-            </Tabs.List>
+              </Button>
+            </SimpleGrid>
 
-            <Tabs.Panel value="shopping">
+            {/* 一覧表示 */}
+            {activeTab === "shopping" ? (
               <ItemList
-                title="買い物リスト（残り5日以下・追加済み）"
+                title="買い物リスト（残り5日以下）"
                 items={shoppingList}
                 listType="shopping"
                 onPurchased={handlePurchased}
+                onUpdateQuantity={handleUpdateQuantity}
                 onDelete={handleDelete}
               />
-            </Tabs.Panel>
-
-            <Tabs.Panel value="stock">
+            ) : (
               <ItemList
-                title="ストック一覧（余裕あり）"
+                title="ストック一覧"
                 items={stockList}
                 listType="stock"
                 onAddToList={handleAddToList}
+                onUpdateQuantity={handleUpdateQuantity}
                 onDelete={handleDelete}
               />
-            </Tabs.Panel>
-          </Tabs>
+            )}
+          </Stack>
         )}
 
         {/* 追加画面 */}

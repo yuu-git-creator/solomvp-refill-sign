@@ -14,11 +14,12 @@ function ItemList({
   listType,
   onPurchased,
   onAddToList,
+  onUpdateQuantity,
   onDelete,
 }) {
   return (
     <section className="item-list">
-      <Text fw={700} size="md" mb="sm" c="dimmed">
+      <Text fw={700} size="sm" mb="xs" c="dimmed">
         {title}
       </Text>
 
@@ -31,18 +32,22 @@ function ItemList({
           {items.map((item) => {
             const maxDays = Math.max(1, item.cycle_days);
             const currentDays = Math.max(0, item.remaining_days);
+            // バーの長さは「残り日数 ÷ 目安日数」の割合
             const percent = Math.min(100, (currentDays / maxDays) * 100);
 
-            // Mantine の標準カラー名で色分け
             let color = "teal";
             if (item.remaining_days <= 5) {
-              color = "red";
-            } else if (percent <= 50) {
-              color = "yellow";
+              color = "red"; // 残り5日以下：買い物リスト行き（赤）
+            } else if (percent <= 50 || item.remaining_days <= 7) {
+              color = "yellow"; // 半分以下、または残り7日以下：もうすぐ（黄）
             }
 
+            const qty = item.quantity ?? 1;
+            const unit = item.unit ?? "個";
+
             return (
-              <Card key={item.id} withBorder shadow="sm" radius="md" p="md">
+              <Card key={item.id} withBorder shadow="xs" radius="md" p="md">
+                {/* 1行目：商品名と残り日数バッジ */}
                 <Group justify="space-between" mb="xs">
                   <Text fw={700} size="md">
                     {item.name}
@@ -54,39 +59,77 @@ function ItemList({
                   </Badge>
                 </Group>
 
+                {/* 2行目：プログレスバー */}
                 <Progress
                   value={percent}
                   color={color}
-                  size="md"
+                  size="sm"
                   radius="xl"
                   mb="md"
                 />
 
-                <Group gap="xs">
-                  {listType === "shopping" ? (
+                {/* 3行目：左に在庫数、右にアクションボタン */}
+                <Group
+                  justify="space-between"
+                  align="center"
+                  wrap="wrap"
+                  gap="sm"
+                >
+                  {/* 左側：現在の在庫 ＋ 増減ボタン */}
+                  <Group gap="xs" align="center">
+                    <Text size="xs" c="dimmed">
+                      在庫
+                    </Text>
                     <Button
+                      size="compact-sm"
+                      variant="light"
+                      color="gray"
+                      disabled={qty <= 0}
+                      onClick={() => onUpdateQuantity(item.id, qty - 1)}
+                    >
+                      －
+                    </Button>
+                    <Text fw={700} size="sm" miw={44} ta="center">
+                      {qty} {unit}
+                    </Text>
+                    <Button
+                      size="compact-sm"
+                      variant="light"
                       color="teal"
-                      style={{ flex: 1 }}
-                      onClick={() => onPurchased(item.id)}
+                      onClick={() => onUpdateQuantity(item.id, qty + 1)}
                     >
-                      買ってきた！
+                      ＋
                     </Button>
-                  ) : (
+                  </Group>
+
+                  {/* 右側：買ってきた！／リストに追加 ＋ 削除 */}
+                  <Group gap="xs" justify="flex-end">
+                    {listType === "shopping" ? (
+                      <Button
+                        size="sm"
+                        color="teal"
+                        onClick={() => onPurchased(item.id)}
+                      >
+                        買ってきた！
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        color="blue"
+                        onClick={() => onAddToList(item.id)}
+                      >
+                        リストに追加
+                      </Button>
+                    )}
                     <Button
-                      color="blue"
-                      style={{ flex: 1 }}
-                      onClick={() => onAddToList(item.id)}
+                      size="sm"
+                      color="red"
+                      variant="subtle"
+                      onClick={() => onDelete(item.id)}
                     >
-                      リストに追加
+                      削除
                     </Button>
-                  )}
-                  <Button
-                    color="red"
-                    variant="subtle"
-                    onClick={() => onDelete(item.id)}
-                  >
-                    削除
-                  </Button>
+                  </Group>
                 </Group>
               </Card>
             );
