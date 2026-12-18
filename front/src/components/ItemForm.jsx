@@ -6,9 +6,9 @@ import {
   Button,
   Stack,
   Title,
-  Text,
 } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
+import { notifications } from "@mantine/notifications";
 import dayjs from "dayjs";
 import "dayjs/locale/ja";
 
@@ -16,7 +16,6 @@ function ItemForm({ onAdd }) {
   const [name, setName] = useState("");
   const [cycleDays, setCycleDays] = useState(30);
   const [lastPurchasedAt, setLastPurchasedAt] = useState(new Date());
-  const [savedMessage, setSavedMessage] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -26,14 +25,18 @@ function ItemForm({ onAdd }) {
       last_purchased_at: dayjs(lastPurchasedAt).format("YYYY-MM-DD"),
     });
 
+    // トースト通知を表示
+    notifications.show({
+      title: "登録完了",
+      message: `「${name}」を追加しました！`,
+      color: "teal",
+      autoClose: 3000, //3秒後に閉じる
+    });
+
     // 入力をリセットして次の登録に備える
-    setSavedMessage(`「${name}」 を登録しました！`);
     setName("");
     setCycleDays(30);
     setLastPurchasedAt(new Date());
-
-    // 3秒後にメッセージを消す
-    setTimeout(() => setSavedMessage(""), 3000);
   };
 
   return (
@@ -69,11 +72,6 @@ function ItemForm({ onAdd }) {
           <Button type="submit" color="teal" fullWidth mt="xs">
             登録する
           </Button>
-          {savedMessage && (
-            <Text size="sm" c="teal" ta="center" fw={600}>
-              {savedMessage}
-            </Text>
-          )}
         </Stack>
       </form>
     </Card>

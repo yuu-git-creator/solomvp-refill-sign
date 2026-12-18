@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import ItemForm from "./components/ItemForm";
 import ItemList from "./components/ItemList";
+import { notifications } from "@mantine/notifications";
 import "./App.css";
 
 function App() {
@@ -53,6 +54,12 @@ function App() {
     if (res.ok) {
       const updated = await res.json();
       setItems(items.map((item) => (item.id === id ? updated : item)));
+      notifications.show({
+        title: "補充完了",
+        message: `「${updated.name}」の購入日を更新しました`,
+        color: "teal",
+        autoClose: 3000,
+      });
     }
   };
 
@@ -65,17 +72,32 @@ function App() {
     if (res.ok) {
       const updated = await res.json();
       setItems(items.map((item) => (item.id === id ? updated : item)));
+      notifications.show({
+        title: "リストに追加",
+        message: `「${updated.name}」を買い物リストへ移動しました`,
+        color: "blue",
+        autoClose: 3000,
+      });
     }
   };
 
   // 削除 (DELETE)
   const handleDelete = async (id) => {
+    const target = items.find((item) => item.id === id);
     const res = await fetch(`/api/items/${id}`, {
       method: "DELETE",
     });
 
     if (res.ok) {
       setItems(items.filter((item) => item.id !== id));
+      notifications.show({
+        title: "削除しました",
+        message: target
+          ? `「${target.name}」を削除しました`
+          : "アイテムを削除しました",
+        color: "red",
+        autoClose: 3000,
+      });
     }
   };
 
