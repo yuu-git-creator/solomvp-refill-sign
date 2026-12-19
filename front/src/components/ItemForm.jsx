@@ -84,7 +84,7 @@ function ItemForm({ onAdd }) {
             required
           />
           <DateInput
-            label="前回購入日"
+            label="購入日"
             placeholder="日付を選択"
             locale="ja"
             valueFormat="YYYY/MM/DD"
