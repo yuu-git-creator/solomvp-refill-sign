@@ -28,7 +28,7 @@ html {
   box-sizing: border-box;
   z-index: 100;
   background-color: #ffffff;
-  padding: 12px 16px;
+  padding: 16px 16px;
 }
 
 /* 固定ヘッダーに被らないよう main に上余白を入れる */
@@ -37,5 +37,5 @@ html {
 }
 
 .main-simple {
-  padding-top: 68px;
+  padding-top: 90px;
 }
