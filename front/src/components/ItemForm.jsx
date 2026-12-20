@@ -9,7 +9,7 @@ import {
   Group,
 } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
-import { notifications } from "@mantine/notifications";
+
 import dayjs from "dayjs";
 import "dayjs/locale/ja";
 
@@ -28,14 +28,6 @@ function ItemForm({ onAdd }) {
       last_purchased_at: dayjs(lastPurchasedAt).format("YYYY-MM-DD"),
       quantity: Number(quantity),
       unit: unit || "個",
-    });
-
-    // トースト通知を表示
-    notifications.show({
-      title: "登録完了",
-      message: `「${name}」を追加しました！`,
-      color: "teal",
-      autoClose: 3000, //3秒後に閉じる
     });
 
     // 入力をリセットして次の登録に備える
